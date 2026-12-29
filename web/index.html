@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>抖音续火花助手</title>
+<link rel="icon" href="/favicon.ico" />
+<style>
+  :root {
+    --bg: #0e1018;
+    --bg-elevated: #151824;
+    --bg-card: #1a1e2e;
+    --bg-hover: #21263a;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f3f5fc;
+    --text-muted: #9aa2bc;
+    --text-dim: #6f7791;
+    --flame-1: #fe2c55;
+    --flame-2: #ff7a45;
+    --cyan: #25f4ee;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 236px 1fr;
+    height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-elevated);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(254, 44, 85, 0.28);
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: left;
+  }
+
+  .nav-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(254, 44, 85, 0.18), rgba(255, 122, 69, 0.12));
+    border-color: rgba(254, 44, 85, 0.34);
+    color: #fff;
+  }
+
+  .sidebar-spacer { flex: 1; }
+
+  .status-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 12px;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .status-label { color: var(--text-dim); }
+  .status-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .dot.green { background: var(--green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.65); }
+  .dot.amber { background: var(--amber); box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
+  .dot.flame {
+    background: var(--flame-1);
+    box-shadow: 0 0 10px rgba(254, 44, 85, 0.9);
+    animation: pulse 1.2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.6; }
+  }
+
+  .sidebar-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .mini-link {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 7px 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mini-link:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  /* Main content */
+  .main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(14, 16, 24, 0.85);
+    gap: 12px;
+  }
+
+  .page-title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .page-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-primary {
+    border: none;
+    background: linear-gradient(135deg, var(--flame-1), var(--flame-2));
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(254, 44, 85, 0.32);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    background: linear-gradient(135deg, var(--flame-1), var(--flame-2));
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+
+  .btn-danger {
+    color: #fda4af;
+    border-color: rgba(239, 68, 68, 0.25);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.5);
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .content::-webkit-scrollbar { width: 8px; }
+  .content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+  }
+
+  .tab-panel { display: none; flex-direction: column; gap: 18px; }
+  .tab-panel.active { display: flex; }
+
+  /* Live busy banner */
+  .busy-bar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, rgba(254, 44, 85, 0.16), rgba(37, 244, 238, 0.08));
+    border: 1px solid rgba(254, 44, 85, 0.35);
+    font-size: 13px;
+  }
+  .busy-bar.show { display: flex; }
+  .busy-log {
+    color: var(--text-muted);
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  /* KPI grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .kpi-card.alert {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--bg-card));
+  }
+  .kpi-label { font-size: 12px; color: var(--text-muted); }
+  .kpi-value { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; }
+  .kpi-sub { font-size: 11px; color: var(--text-dim); }
+
+  /* Card */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-sub { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+  .card-body { padding: 14px 18px; }
+  .card-body.flush { padding: 0; }
+
+  /* Friend rows */
+  .list-empty {
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .friend-row {
+    display: grid;
+    grid-template-columns: 44px minmax(140px, 1.3fr) minmax(130px, 1fr) minmax(120px, 0.9fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.14s;
+  }
+  .friend-row:last-child { border-bottom: none; }
+  .friend-row:hover { background: rgba(255, 255, 255, 0.025); }
+  .friend-row.disabled { opacity: 0.55; }
+
+  .friend-name {
+    font-weight: 600;
+    font-size: 14px;
+    user-select: text;
+    word-break: break-all;
+  }
+  .friend-meta {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-lit {
+    background: rgba(254, 44, 85, 0.16);
+    color: #ff8aa0;
+    border: 1px solid rgba(254, 44, 85, 0.35);
+  }
+  .badge-gray {
+    background: rgba(245, 158, 11, 0.14);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.36);
+  }
+  .badge-none {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .badge-ok {
+    background: rgba(34, 197, 94, 0.14);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.32);
+  }
+  .badge-mode {
+    background: rgba(37, 244, 238, 0.1);
+    color: #7df9f5;
+    border: 1px solid rgba(37, 244, 238, 0.24);
+    font-weight: 500;
+  }
+
+  .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Toggle switch */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #2c3248;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .slider:before {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider {
+    background: linear-gradient(135deg, var(--flame-1), var(--flame-2));
+  }
+  .switch input:checked + .slider:before {
+    transform: translateX(16px);
+  }
+
+  /* Discover table */
+  .discover-row {
+    display: grid;
+    grid-template-columns: minmax(160px, 1.4fr) 130px 100px 70px auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .discover-row:last-child { border-bottom: none; }
+  .discover-row:hover { background: rgba(255, 255, 255, 0.02); }
+
+  /* Forms */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field.full { grid-column: 1 / -1; }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .field-hint {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .input, .select, .textarea {
+    width: 100%;
+    background: #10131e;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--flame-1);
+  }
+  .textarea {
+    resize: vertical;
+    min-height: 92px;
+    line-height: 1.6;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: #10131e;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    gap: 12px;
+  }
+
+  .task-meta {
+    background: #10131e;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 16px;
+    margin-top: 12px;
+  }
+  .task-meta code {
+    color: var(--text);
+    font-family: Consolas, monospace;
+    word-break: break-all;
+  }
+
+  /* Logs */
+  .log-console {
+    background: #0a0c12;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    height: 360px;
+    overflow-y: auto;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    user-select: text;
+  }
+  .log-line { white-space: pre-wrap; word-break: break-word; color: #cbd5e1; }
+  .log-line.ok { color: #86efac; }
+  .log-line.warn { color: #fcd34d; }
+  .log-line.err { color: #fca5a5; }
+
+  .history-day {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  .history-day:last-child { border-bottom: none; }
+  .history-date {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--cyan);
+    margin-bottom: 8px;
+  }
+  .history-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    background: #10131e;
+    padding: 8px 12px;
+    border-radius: 8px;
+    gap: 10px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 460px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .chip {
+    background: #10131e;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chip:hover { color: #fff; border-color: var(--flame-1); }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 200;
+    max-width: 380px;
+  }
+  .toast {
+    background: #1e2438;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 11px 14px;
+    border-radius: 11px;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+    animation: slideIn 0.2s ease;
+  }
+  .toast.ok { border-color: rgba(34, 197, 94, 0.5); }
+  .toast.err { border-color: rgba(239, 68, 68, 0.6); }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="/app.png" alt="logo" />
+      <div>
+        <div class="brand-title">抖音续火花助手</div>
+        <div class="brand-sub" id="modeTag">网页自动化 · 本地安全版</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="dashboard">🔥 火花总览与名单</button>
+      <button class="nav-btn" data-tab="settings">⏰ 定时任务与设置</button>
+      <button class="nav-btn" data-tab="logs">📜 运行日志与记录</button>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="status-box">
+      <div class="status-row">
+        <span class="status-label">抖音登录态</span>
+        <span class="status-val" id="sbLogin"><span class="dot"></span>检测中</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">每日定时</span>
+        <span class="status-val" id="sbSchedule"><span class="dot"></span>检测中</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">运行状态</span>
+        <span class="status-val" id="sbRuntime"><span class="dot green"></span>空闲就绪</span>
+      </div>
+    </div>
+
+    <div class="sidebar-links">
+      <button class="mini-link" onclick="openFolder('app')">📁 程序目录</button>
+      <button class="mini-link" onclick="openFolder('logs')">📄 日志目录</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="page-title" id="topTitle">火花总览与名单</div>
+        <div class="page-desc" id="topDesc">实时查看好友火花状态，自动给未点亮的灰火花补发「续火花」表情</div>
+      </div>
+      <div class="actions">
+        <button class="btn js-browser-btn" onclick="triggerRefresh()">🔄 刷新火花状态</button>
+        <button class="btn js-browser-btn" onclick="triggerLogin()">🔑 扫码登录</button>
+        <button class="btn js-browser-btn" onclick="triggerExecute(true)">🧪 安全演练</button>
+        <button class="btn btn-primary js-browser-btn" onclick="triggerExecute(false)">🔥 立即续火花</button>
+      </div>
+    </header>
+
+    <section class="content">
+      <div class="busy-bar" id="busyBar">
+        <span class="dot flame"></span>
+        <strong id="busyTitle">执行中…</strong>
+        <span class="busy-log" id="busyLatestLog">正在启动专用 Chrome…</span>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <div class="tab-panel active" id="tab-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">监控好友名单</div>
+            <div class="kpi-value" id="kpiMonitored">0</div>
+            <div class="kpi-sub" id="kpiMonitoredSub">已启用 0 / 总计 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">今日已点亮 🔥</div>
+            <div class="kpi-value" id="kpiLit">-</div>
+            <div class="kpi-sub" id="kpiLitSub">点击刷新获取实时状态</div>
+          </div>
+          <div class="kpi-card" id="kpiGrayCard">
+            <div class="kpi-label">待续灰火花 🩶</div>
+            <div class="kpi-value" id="kpiGray">-</div>
+            <div class="kpi-sub" id="kpiGraySub">晚上定时会自动兜底</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">每日自动兜底</div>
+            <div class="kpi-value" id="kpiSchedule">--:--</div>
+            <div class="kpi-sub" id="kpiScheduleSub">未注册定时任务</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              🎯 续火花监控名单
+              <span class="card-sub">火花已点亮或今天自己发过消息会自动跳过</span>
+            </div>
+            <button class="btn btn-sm" onclick="openFriendModal()">+ 手动添加好友</button>
+          </div>
+          <div class="card-body flush" id="friendList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              💬 抖音私信会话发现（只读，不消除未读）
+              <span class="card-sub" id="discoverMeta">尚未刷新</span>
+            </div>
+            <button class="btn btn-sm js-browser-btn" onclick="triggerRefresh()">🔄 立即拉取</button>
+          </div>
+          <div class="card-body flush" id="discoverList">
+            <div class="list-empty">点击「刷新火花状态」后，这里会列出你抖音里的最近会话与火花天数，可一键加入监控名单。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SETTINGS & SCHEDULE -->
+      <div class="tab-panel" id="tab-settings">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">⏰ Windows 每日自动续火花定时任务</div>
+            <button class="btn btn-primary btn-sm" onclick="saveSchedule()">保存并应用定时任务</button>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field full">
+                <div class="check-row">
+                  <div>
+                    <div style="font-weight:600;">开启每天自动兜底（Windows 任务计划程序）</div>
+                    <div class="field-hint">到点自动后台检查名单，只有火花还是灰的且当天未发过消息才会发送</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="schedEnabled" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="field">
+                <label>每天触发时间</label>
+                <input class="input" type="time" id="schedTime" value="22:00" />
+                <div class="field-hint">建议设在晚上 21:30 ~ 22:30，白天正常聊完就不打扰</div>
+              </div>
+              <div class="field">
+                <label>随机延迟（分钟）</label>
+                <input class="input" type="number" id="schedJitter" min="0" max="120" value="5" />
+                <div class="field-hint">在触发时间后随机等待 0 ~ N 分钟再发送，更像真人操作</div>
+              </div>
+              <div class="field">
+                <label>最早允许补跑时间</label>
+                <input class="input" type="time" id="schedEarliest" value="21:55" />
+                <div class="field-hint">当晚 22:00 没开机但稍晚开机可补跑；隔天白天开机不会误触发</div>
+              </div>
+            </div>
+            <div class="task-meta" id="taskMetaBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">⚙️ 发送行为与提醒设置</div>
+            <button class="btn btn-primary btn-sm" onclick="saveGeneralSettings()">保存所有设置</button>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field">
+                <label>新好友默认发送方式</label>
+                <select class="select" id="cfgSendType">
+                  <option value="emoji">抖音内置表情（推荐）</option>
+                  <option value="text">自定义随机文字</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>默认表情名称</label>
+                <input class="input" type="text" id="cfgEmojiName" value="续火花" />
+              </div>
+              <div class="field">
+                <label>浏览器内核</label>
+                <select class="select" id="cfgBrowser">
+                  <option value="chrome">Google Chrome（推荐）</option>
+                  <option value="msedge">Microsoft Edge</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>好友之间随机间隔（秒）</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <input class="input" type="number" id="cfgMinDelay" min="1" max="60" value="3" placeholder="最小" />
+                  <input class="input" type="number" id="cfgMaxDelay" min="1" max="120" value="8" placeholder="最大" />
+                </div>
+              </div>
+              <div class="field full">
+                <div class="check-row">
+                  <div>
+                    <div style="font-weight:600;">今天自己发过消息就跳过</div>
+                    <div class="field-hint">即使火花还是灰的（对方尚未回复），也避免重复发送打扰对方</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="cfgSkipChatted" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="check-row">
+                  <span>失败 / 掉登录时弹窗提醒</span>
+                  <label class="switch">
+                    <input type="checkbox" id="cfgNotifyFail" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="check-row">
+                  <span>续火花成功时弹窗提醒</span>
+                  <label class="switch">
+                    <input type="checkbox" id="cfgNotifyOk" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="field full">
+                <label>可选 Webhook 推送地址（飞书 / 钉钉机器人）</label>
+                <input class="input" type="text" id="cfgWebhook" placeholder="留空则仅使用 Windows 本地弹窗提醒" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: LOGS & HISTORY -->
+      <div class="tab-panel" id="tab-logs">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📟 实时运行日志</div>
+            <div class="row-actions">
+              <button class="btn btn-sm" onclick="clearLogs()">清空显示</button>
+              <button class="btn btn-sm" onclick="openFolder('logs')">打开日志目录</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="log-console" id="logConsole"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📅 每日续火花历史记录（state.json）</div>
+          </div>
+          <div class="card-body" id="historyBox">
+            <div class="list-empty">暂无历史执行记录。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Add / Edit Friend Modal -->
+<div class="modal-backdrop" id="friendModal">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="modalTitle">添加好友</span>
+      <button class="btn btn-sm" onclick="closeFriendModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>好友抖音备注或昵称（需与私信列表完全一致）</label>
+        <input class="input" type="text" id="fmName" placeholder="例如：好友备注或昵称" />
+      </div>
+      <div class="check-row">
+        <span>启用自动续火花</span>
+        <label class="switch">
+          <input type="checkbox" id="fmEnabled" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="field">
+        <label>发送方式</label>
+        <select class="select" id="fmSendType" onchange="toggleModalSendType()">
+          <option value="emoji">发送抖音内置表情</option>
+          <option value="text">发送自定义随机文字</option>
+        </select>
+      </div>
+      <div class="field" id="fmEmojiGroup">
+        <label>表情名称</label>
+        <input class="input" type="text" id="fmEmojiName" value="续火花" />
+        <div class="chip-row">
+          <span class="chip" onclick="pickEmoji('续火花')">续火花</span>
+          <span class="chip" onclick="pickEmoji('比心')">比心</span>
+          <span class="chip" onclick="pickEmoji('早上好')">早上好</span>
+          <span class="chip" onclick="pickEmoji('晚上好')">晚上好</span>
+          <span class="chip" onclick="pickEmoji('早点睡')">早点睡</span>
+        </div>
+      </div>
+      <div class="field" id="fmTextGroup" style="display:none;">
+        <label>随机话术池（每行一句，发送时随机抽取）</label>
+        <textarea class="textarea" id="fmMessages" placeholder="来续个火花 🔥&#10;今天也要保持火花呀 ✨"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sm" onclick="closeFriendModal()">取消</button>
+      <button class="btn btn-primary btn-sm" onclick="submitFriendModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+  const app = {
+    config: null,
+    state: {},
+    taskInfo: {},
+    conversations: [],
+    conversationsAt: "",
+    busy: false,
+    currentAction: "",
+    profileLoggedIn: false,
+    today: "",
+    lastLogId: 0,
+    lastResultSeq: 0,
+    editingIndex: -1,
+  };
+
+  const TAB_META = {
+    dashboard: ["火花总览与名单", "实时查看好友火花状态，自动给未点亮的灰火花补发「续火花」表情"],
+    settings: ["定时任务与设置", "可视化配置 Windows 每日自动兜底时间、通知提醒与默认发送方式"],
+    logs: ["运行日志与记录", "实时查看浏览器执行过程与历史每日续火花回执"],
+  };
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showToast(msg, type = "info") {
+    const wrap = document.getElementById("toastWrap");
+    const el = document.createElement("div");
+    el.className = "toast " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+
+  async function apiGet(url) {
+    const res = await fetch(url, { cache: "no-store" });
+    return res.json();
+  }
+
+  async function apiPost(url, data = {}) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok && json.ok === undefined) {
+      return { ok: false, error: json.error || json.message || "请求失败" };
+    }
+    return json;
+  }
+
+  // Tab switching
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tab));
+      document.getElementById("topTitle").textContent = TAB_META[tab][0];
+      document.getElementById("topDesc").textContent = TAB_META[tab][1];
+    });
+  });
+
+  function renderSidebarStatus() {
+    const loginEl = document.getElementById("sbLogin");
+    loginEl.innerHTML = app.profileLoggedIn
+      ? '<span class="dot green"></span>已保存'
+      : '<span class="dot amber"></span>需扫码登录';
+
+    const schedEl = document.getElementById("sbSchedule");
+    if (app.taskInfo && app.taskInfo.exists && app.taskInfo.enabled) {
+      schedEl.innerHTML = `<span class="dot green"></span>每天 ${esc(app.taskInfo.time)}`;
+    } else {
+      schedEl.innerHTML = '<span class="dot"></span>未开启';
+    }
+
+    const rtEl = document.getElementById("sbRuntime");
+    const busyBar = document.getElementById("busyBar");
+    if (app.busy) {
+      rtEl.innerHTML = `<span class="dot flame"></span>${esc(app.currentAction || "运行中")}`;
+      busyBar.classList.add("show");
+      document.getElementById("busyTitle").textContent = app.currentAction || "执行中…";
+    } else {
+      rtEl.innerHTML = '<span class="dot green"></span>空闲就绪';
+      busyBar.classList.remove("show");
+    }
+
+    document.querySelectorAll(".js-browser-btn").forEach((btn) => {
+      btn.disabled = app.busy;
+    });
+  }
+
+  function renderKpis() {
+    const friends = (app.config && app.config.friends) || [];
+    const enabled = friends.filter((f) => f.enabled);
+    document.getElementById("kpiMonitored").textContent = String(enabled.length);
+    document.getElementById("kpiMonitoredSub").textContent = `已启用 ${enabled.length} / 总计 ${friends.length}`;
+
+    const convMap = new Map(app.conversations.map((c) => [c.name, c]));
+    if (app.conversations.length > 0) {
+      let lit = 0, gray = 0;
+      enabled.forEach((f) => {
+        const c = convMap.get(f.name);
+        if (c) {
+          if (c.streakStatus === "lit") lit++;
+          else if (c.streakStatus === "gray") gray++;
+        }
+      });
+      document.getElementById("kpiLit").textContent = String(lit);
+      document.getElementById("kpiLitSub").textContent = `更新于 ${app.conversationsAt}`;
+      document.getElementById("kpiGray").textContent = String(gray);
+      document.getElementById("kpiGraySub").textContent = gray > 0 ? "可点右上角立即续火花" : "监控名单全部已点亮";
+      document.getElementById("kpiGrayCard").classList.toggle("alert", gray > 0);
+    } else {
+      const todayState = (app.state && app.state[app.today]) || {};
+      const doneToday = enabled.filter((f) => {
+        const st = (todayState[f.name] || {}).status;
+        return st === "sent" || st === "skipped_lit" || st === "skipped_chatted";
+      }).length;
+      document.getElementById("kpiLit").textContent = doneToday > 0 ? String(doneToday) : "-";
+      document.getElementById("kpiLitSub").textContent = doneToday > 0 ? "根据今日本地记录" : "点击刷新获取实时状态";
+      document.getElementById("kpiGray").textContent = "-";
+      document.getElementById("kpiGraySub").textContent = "点击刷新拉取实时灰火花";
+      document.getElementById("kpiGrayCard").classList.remove("alert", false);
+    }
+
+    if (app.taskInfo && app.taskInfo.exists && app.taskInfo.enabled) {
+      document.getElementById("kpiSchedule").textContent = app.taskInfo.time;
+      document.getElementById("kpiScheduleSub").textContent = app.taskInfo.next_run
+        ? `下次：${app.taskInfo.next_run}`
+        : `随机延迟 0~${app.taskInfo.jitter_minutes} 分钟`;
+    } else {
+      document.getElementById("kpiSchedule").textContent = "未开启";
+      document.getElementById("kpiScheduleSub").textContent = "可在「定时任务」页一键开启";
+    }
+  }
+
+  function renderFriends() {
+    const box = document.getElementById("friendList");
+    const friends = (app.config && app.config.friends) || [];
+    if (friends.length === 0) {
+      box.innerHTML = '<div class="list-empty">还没有添加好友。点击右上角「手动添加好友」，或先点「刷新火花状态」从会话列表一键加入。</div>';
+      return;
+    }
+
+    const convMap = new Map(app.conversations.map((c) => [c.name, c]));
+    const todayState = (app.state && app.state[app.today]) || {};
+
+    box.innerHTML = friends
+      .map((f, idx) => {
+        const conv = convMap.get(f.name);
+        const rec = todayState[f.name];
+        let sparkHtml = '<span class="badge badge-none">⚪ 待刷新</span>';
+        if (conv) {
+          if (conv.streakStatus === "lit") {
+            sparkHtml = `<span class="badge badge-lit">🔥 ${conv.streakDays ?? ""}天 · 已点亮</span>`;
+          } else if (conv.streakStatus === "gray") {
+            sparkHtml = `<span class="badge badge-gray">🩶 ${conv.streakDays ?? ""}天 · 未点亮</span>`;
+          } else {
+            sparkHtml = `<span class="badge badge-none">— 暂无火花</span>`;
+          }
+        } else if (rec) {
+          if (rec.status === "sent") {
+            sparkHtml = `<span class="badge badge-ok">✓ 今日已续 ${(rec.time || "").slice(11, 16)}</span>`;
+          } else if (rec.status === "skipped_lit") {
+            sparkHtml = `<span class="badge badge-lit">🔥 今日已点亮</span>`;
+          } else if (rec.status === "skipped_chatted") {
+            sparkHtml = `<span class="badge badge-ok">✓ 今日已聊过</span>`;
+          }
+        }
+
+        const modeText =
+          (f.send_type || "emoji") === "emoji"
+            ? `表情：${f.emoji_name || "续火花"}`
+            : `文字（${(f.messages || []).length}句）`;
+
+        const metaBits = [];
+        if (conv && conv.timeStr) metaBits.push(`最近活跃 ${conv.timeStr}`);
+        if (rec && rec.time) {
+          const stLabel = { sent: "已续", skipped_lit: "已点亮跳过", skipped_chatted: "已聊过跳过", failed: "失败" }[rec.status] || rec.status;
+          metaBits.push(`今日记录：${stLabel} (${rec.time.slice(11, 16)})`);
+        }
+
+        return `
+          <div class="friend-row ${f.enabled ? "" : "disabled"}">
+            <label class="switch">
+              <input type="checkbox" ${f.enabled ? "checked" : ""} onchange="toggleFriend(${idx}, this.checked)" />
+              <span class="slider"></span>
+            </label>
+            <div>
+              <div class="friend-name">${esc(f.name)}</div>
+              <div class="friend-meta">${esc(metaBits.join(" · ") || "等待检查")}</div>
+            </div>
+            <div>${sparkHtml}</div>
+            <div><span class="badge badge-mode">${esc(modeText)}</span></div>
+            <div class="row-actions">
+              <button class="btn btn-sm js-browser-btn" ${app.busy ? "disabled" : ""} onclick="sendSingle(${idx})" title="立即为该好友检查并续火花">🔥 续一下</button>
+              <button class="btn btn-sm" onclick="openFriendModal(${idx})">编辑</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteFriend(${idx})">删除</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderDiscover() {
+    const box = document.getElementById("discoverList");
+    const meta = document.getElementById("discoverMeta");
+    if (!app.conversations.length) {
+      meta.textContent = "尚未刷新";
+      return;
+    }
+    meta.textContent = `共 ${app.conversations.length} 条 · 更新于 ${app.conversationsAt}`;
+    const existing = new Set(((app.config && app.config.friends) || []).map((f) => f.name));
+
+    box.innerHTML = app.conversations
+      .map((c) => {
+        let sparkHtml = '<span class="badge badge-none">— 无火花</span>';
+        if (c.streakStatus === "lit") sparkHtml = `<span class="badge badge-lit">🔥 ${c.streakDays ?? ""}天 · 已点亮</span>`;
+        else if (c.streakStatus === "gray") sparkHtml = `<span class="badge badge-gray">🩶 ${c.streakDays ?? ""}天 · 未点亮</span>`;
+
+        const inList = existing.has(c.name);
+        const btnHtml = inList
+          ? '<span class="badge badge-ok">✓ 已在名单</span>'
+          : `<button class="btn btn-sm" onclick="quickAddFriend(${c.index})">+ 加入名单</button>`;
+
+        return `
+          <div class="discover-row">
+            <div class="friend-name">${esc(c.name)}</div>
+            <div>${sparkHtml}</div>
+            <div style="color:var(--text-dim);font-size:12px;">${esc(c.timeStr || "-")}</div>
+            <div style="color:var(--text-dim);font-size:12px;">${c.unread ? "未读 " + esc(c.unread) : "-"}</div>
+            <div style="text-align:right;">${btnHtml}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderSettingsForms() {
+    const t = app.taskInfo || {};
+    document.getElementById("schedEnabled").checked = Boolean(t.exists && t.enabled);
+    document.getElementById("schedTime").value = t.time || "22:00";
+    document.getElementById("schedJitter").value = t.jitter_minutes ?? 5;
+    document.getElementById("schedEarliest").value = t.earliest_time || "21:55";
+
+    document.getElementById("taskMetaBox").innerHTML = `
+      <div>任务状态：<code>${esc(t.exists ? t.state : "尚未注册")}</code></div>
+      <div>下次运行：<code>${esc(t.next_run || "-")}</code></div>
+      <div>上次运行：<code>${esc(t.last_run || "-")}</code></div>
+      <div>执行程序：<code>${esc(t.execute || "-")}</code></div>
+    `;
+
+    const c = app.config || {};
+    document.getElementById("cfgSendType").value = c.default_send_type || "emoji";
+    document.getElementById("cfgEmojiName").value = c.default_emoji_name || "续火花";
+    document.getElementById("cfgBrowser").value = c.browser_channel || "chrome";
+    document.getElementById("cfgMinDelay").value = c.min_delay_sec ?? 3;
+    document.getElementById("cfgMaxDelay").value = c.max_delay_sec ?? 8;
+    document.getElementById("cfgSkipChatted").checked = c.skip_if_chatted_today !== false;
+    document.getElementById("cfgNotifyFail").checked = c.notify_on_failure !== false;
+    document.getElementById("cfgNotifyOk").checked = Boolean(c.notify_on_success);
+    document.getElementById("cfgWebhook").value = c.webhook_url || "";
+  }
+
+  function renderHistory() {
+    const box = document.getElementById("historyBox");
+    const days = Object.keys(app.state || {}).sort().reverse();
+    if (!days.length) {
+      box.innerHTML = '<div class="list-empty">暂无历史执行记录。</div>';
+      return;
+    }
+    const statusMap = {
+      sent: '<span class="badge badge-ok">已发送</span>',
+      skipped_lit: '<span class="badge badge-lit">已点亮跳过</span>',
+      skipped_chatted: '<span class="badge badge-ok">已聊过跳过</span>',
+      failed: '<span class="badge badge-gray">失败</span>',
+    };
+    box.innerHTML = days
+      .slice(0, 14)
+      .map((day) => {
+        const entries = Object.entries(app.state[day] || {});
+        const rows = entries
+          .map(([name, info]) => {
+            const detail = info.message || info.note || "";
+            return `
+              <div class="history-item">
+                <div><strong>${esc(name)}</strong> <span style="color:var(--text-dim);margin-left:8px;">${esc(detail)}</span></div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="color:var(--text-dim);font-size:11px;">${esc((info.time || "").slice(11, 19))}</span>
+                  ${statusMap[info.status] || esc(info.status)}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+        return `<div class="history-day"><div class="history-date">${esc(day)}</div><div class="history-items">${rows}</div></div>`;
+      })
+      .join("");
+  }
+
+  function appendLogs(items) {
+    if (!items || !items.length) return;
+    const consoleEl = document.getElementById("logConsole");
+    const nearBottom = consoleEl.scrollHeight - consoleEl.scrollTop - consoleEl.clientHeight < 60;
+    items.forEach((item) => {
+      const div = document.createElement("div");
+      const text = item.line || "";
+      let cls = "log-line";
+      if (/失败|异常|错误|中断|验证/.test(text)) cls += " err";
+      else if (/成功|已点亮|已保存|已更新/.test(text)) cls += " ok";
+      else if (/跳过|演练/.test(text)) cls += " warn";
+      div.className = cls;
+      div.textContent = text;
+      consoleEl.appendChild(div);
+      document.getElementById("busyLatestLog").textContent = text;
+    });
+    if (nearBottom) consoleEl.scrollTop = consoleEl.scrollHeight;
+  }
+
+  async function saveConfigToServer() {
+    const res = await apiPost("/api/config", app.config);
+    if (res.ok) {
+      app.config = res.config;
+      renderKpis();
+      renderFriends();
+      renderDiscover();
+      return true;
+    }
+    showToast("保存配置失败：" + (res.error || ""), "err");
+    return false;
+  }
+
+  async function toggleFriend(idx, checked) {
+    app.config.friends[idx].enabled = checked;
+    if (await saveConfigToServer()) {
+      showToast(checked ? `已启用：${app.config.friends[idx].name}` : `已暂停：${app.config.friends[idx].name}`, "ok");
+    }
+  }
+
+  async function deleteFriend(idx) {
+    const name = app.config.friends[idx].name;
+    if (!confirm(`确定将「${name}」从监控名单中移除吗？`)) return;
+    app.config.friends.splice(idx, 1);
+    if (await saveConfigToServer()) {
+      showToast(`已移除：${name}`, "ok");
+    }
+  }
+
+  async function quickAddFriend(convIndex) {
+    const conv = app.conversations.find((c) => c.index === convIndex);
+    if (!conv) return;
+    app.config.friends.push({
+      name: conv.name,
+      enabled: true,
+      send_type: app.config.default_send_type || "emoji",
+      emoji_name: app.config.default_emoji_name || "续火花",
+    });
+    if (await saveConfigToServer()) {
+      showToast(`已加入监控名单：${conv.name}`, "ok");
+    }
+  }
+
+  function openFriendModal(idx = -1) {
+    app.editingIndex = idx;
+    const isEdit = idx >= 0;
+    document.getElementById("modalTitle").textContent = isEdit ? "编辑好友" : "手动添加好友";
+    const item = isEdit
+      ? app.config.friends[idx]
+      : {
+          name: "",
+          enabled: true,
+          send_type: app.config.default_send_type || "emoji",
+          emoji_name: app.config.default_emoji_name || "续火花",
+          messages: ["来续个火花 🔥", "今天也要继续保持火花呀 ✨"],
+        };
+    document.getElementById("fmName").value = item.name || "";
+    document.getElementById("fmEnabled").checked = item.enabled !== false;
+    document.getElementById("fmSendType").value = item.send_type || "emoji";
+    document.getElementById("fmEmojiName").value = item.emoji_name || "续火花";
+    document.getElementById("fmMessages").value = (item.messages || ["来续个火花 🔥"]).join("\n");
+    toggleModalSendType();
+    document.getElementById("friendModal").classList.add("open");
+  }
+
+  function closeFriendModal() {
+    document.getElementById("friendModal").classList.remove("open");
+  }
+
+  function toggleModalSendType() {
+    const t = document.getElementById("fmSendType").value;
+    document.getElementById("fmEmojiGroup").style.display = t === "emoji" ? "flex" : "none";
+    document.getElementById("fmTextGroup").style.display = t === "text" ? "flex" : "none";
+  }
+
+  function pickEmoji(name) {
+    document.getElementById("fmEmojiName").value = name;
+  }
+
+  async function submitFriendModal() {
+    const name = document.getElementById("fmName").value.trim();
+    if (!name) {
+      showToast("请填写好友备注或昵称", "err");
+      return;
+    }
+    const send_type = document.getElementById("fmSendType").value;
+    const entry = {
+      name,
+      enabled: document.getElementById("fmEnabled").checked,
+      send_type,
+      emoji_name: document.getElementById("fmEmojiName").value.trim() || "续火花",
+    };
+    if (send_type === "text") {
+      const lines = document.getElementById("fmMessages").value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      entry.messages = lines.length ? lines : ["来续个火花 🔥"];
+    }
+
+    if (app.editingIndex >= 0) {
+      app.config.friends[app.editingIndex] = entry;
+    } else {
+      if (app.config.friends.some((f) => f.name === name)) {
+        showToast("该好友已在名单中", "err");
+        return;
+      }
+      app.config.friends.push(entry);
+    }
+    if (await saveConfigToServer()) {
+      closeFriendModal();
+      showToast(app.editingIndex >= 0 ? `已更新：${name}` : `已添加：${name}`, "ok");
+    }
+  }
+
+  async function saveSchedule() {
+    const payload = {
+      enabled: document.getElementById("schedEnabled").checked,
+      time: document.getElementById("schedTime").value || "22:00",
+      jitter_minutes: Number(document.getElementById("schedJitter").value || 0),
+      earliest_time: document.getElementById("schedEarliest").value || "21:55",
+    };
+    const res = await apiPost("/api/schedule", payload);
+    if (res.ok) {
+      app.taskInfo = res.task_info;
+      renderSidebarStatus();
+      renderKpis();
+      renderSettingsForms();
+      showToast(payload.enabled ? `已应用定时任务：每天 ${payload.time}` : "已关闭每日定时任务", "ok");
+    } else {
+      showToast("应用定时任务失败：" + (res.error || ""), "err");
+    }
+  }
+
+  async function saveGeneralSettings() {
+    app.config.default_send_type = document.getElementById("cfgSendType").value;
+    app.config.default_emoji_name = document.getElementById("cfgEmojiName").value.trim() || "续火花";
+    app.config.browser_channel = document.getElementById("cfgBrowser").value;
+    app.config.min_delay_sec = Number(document.getElementById("cfgMinDelay").value || 3);
+    app.config.max_delay_sec = Number(document.getElementById("cfgMaxDelay").value || 8);
+    app.config.skip_if_chatted_today = document.getElementById("cfgSkipChatted").checked;
+    app.config.notify_on_failure = document.getElementById("cfgNotifyFail").checked;
+    app.config.notify_on_success = document.getElementById("cfgNotifyOk").checked;
+    app.config.webhook_url = document.getElementById("cfgWebhook").value.trim();
+    if (await saveConfigToServer()) {
+      showToast("设置已保存", "ok");
+    }
+  }
+
+  async function triggerRefresh() {
+    const res = await apiPost("/api/action/refresh");
+    showToast(res.message || res.error || "已触发刷新", res.ok ? "info" : "err");
+    pollStatus();
+  }
+
+  async function triggerLogin() {
+    const res = await apiPost("/api/action/login");
+    showToast(res.ok ? "正在弹出专用 Chrome，请扫码登录后关闭窗口" : (res.message || res.error), res.ok ? "info" : "err");
+    pollStatus();
+  }
+
+  async function triggerExecute(dryRun) {
+    const endpoint = dryRun ? "/api/action/dry-run" : "/api/action/run";
+    const res = await apiPost(endpoint, {});
+    showToast(res.message || res.error || "已启动", res.ok ? "info" : "err");
+    pollStatus();
+  }
+
+  async function sendSingle(idx) {
+    const friend = app.config.friends[idx];
+    if (!friend) return;
+    const res = await apiPost("/api/action/run", { friend: friend.name });
+    showToast(res.message || res.error || "已启动", res.ok ? "info" : "err");
+    pollStatus();
+  }
+
+  async function clearLogs() {
+    await apiPost("/api/logs/clear");
+    document.getElementById("logConsole").innerHTML = "";
+  }
+
+  async function openFolder(target) {
+    await apiPost("/api/open-folder", { target });
+  }
+
+  async function pollStatus() {
+    try {
+      const st = await apiGet("/api/status?since=" + app.lastLogId);
+      app.busy = Boolean(st.busy);
+      app.currentAction = st.current_action || "";
+      app.profileLoggedIn = Boolean(st.profile_logged_in);
+      app.state = st.state || {};
+
+      if (st.logs && st.logs.length) {
+        appendLogs(st.logs);
+        app.lastLogId = st.last_log_id;
+      }
+
+      if (st.last_conversations && st.last_conversations.length && st.last_conversations_at !== app.conversationsAt) {
+        app.conversations = st.last_conversations;
+        app.conversationsAt = st.last_conversations_at;
+        renderDiscover();
+      }
+
+      if (st.last_result && st.last_result.seq && st.last_result.seq !== app.lastResultSeq) {
+        app.lastResultSeq = st.last_result.seq;
+        const r = st.last_result;
+        if (r.ok) {
+          showToast(`${r.action} 完成：${(r.summary || "成功").split("\n")[0]}`, "ok");
+        } else {
+          showToast(`${r.action} 异常：${r.error || r.summary || "请查看运行日志"}`, "err");
+        }
+      }
+
+      renderSidebarStatus();
+      renderKpis();
+      renderFriends();
+      renderHistory();
+    } catch (_) {}
+  }
+
+  async function bootstrap() {
+    try {
+      const data = await apiGet("/api/bootstrap");
+      app.config = data.config;
+      app.state = data.state || {};
+      app.taskInfo = data.task_info || {};
+      app.conversations = data.last_conversations || [];
+      app.conversationsAt = data.last_conversations_at || "";
+      app.busy = Boolean(data.busy);
+      app.currentAction = data.current_action || "";
+      app.profileLoggedIn = Boolean(data.profile_logged_in);
+      app.today = data.today || "";
+      app.lastLogId = data.last_log_id || 0;
+      if (data.last_result && data.last_result.seq) {
+        app.lastResultSeq = data.last_result.seq;
+      }
+
+      document.getElementById("modeTag").textContent = data.is_frozen ? "独立桌面程序 · EXE" : "本地桌面版 · 源码运行";
+      appendLogs(data.logs || []);
+      renderSidebarStatus();
+      renderKpis();
+      renderFriends();
+      renderDiscover();
+      renderSettingsForms();
+      renderHistory();
+    } catch (err) {
+      showToast("初始化加载失败：" + err, "err");
+    }
+    setInterval(pollStatus, 900);
+  }
+
+  bootstrap();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "browser_channel": "chrome",
+  "profile_dir": "browser_profile",
+  "home_url": "https://www.douyin.com/",
+  "chat_url": "https://www.douyin.com/chat",
+  "headless": false,
+  "skip_if_chatted_today": true,
+  "min_delay_sec": 3,
+  "max_delay_sec": 8,
+  "typing_delay_ms": 90,
+  "default_send_type": "emoji",
+  "default_emoji_name": "续火花",
+  "notify_on_failure": true,
+  "notify_on_success": true,
+  "webhook_url": "",
+  "friends": [
+    {
+      "name": "示例好友A（改成抖音备注或昵称）",
+      "enabled": false,
+      "send_type": "emoji",
+      "emoji_name": "续火花"
+    },
+    {
+      "name": "示例好友B（自定义文字模式示例）",
+      "enabled": false,
+      "send_type": "text",
+      "messages": [
+        "来续个火花 🔥",
+        "今天也要保持火花呀 ✨"
+      ]
+    }
+  ]
+}

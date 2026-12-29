@@ -1,0 +1,26 @@
+# Local sensitive configuration, session cookies & runtime state (NEVER commit!)
+config.json
+state.json
+browser_profile/
+.ui_window_profile/
+logs/
+debug/
+
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller build outputs & large binaries
+build/
+dist/
+*.spec
+*.exe
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
