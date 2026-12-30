@@ -1,6 +1,6 @@
 # DouyinSpark · 抖音网页版自动续火花助手
 
-一个面向 Windows 的**抖音网页版自动续火花桌面工具**，基于 **Python + Playwright（系统 Chrome/Edge 持久化登录态）+ WebView2 桌面前端**，支持打包为单文件 `DouyinSpark.exe` 与 Windows 每日定时兜底。
+一个面向 Windows 的**抖音网页版自动续火花桌面工具**，基于 **Python + Playwright（系统 Chrome/Edge 持久化登录态）+ WebView2 桌面前端**，支持单文件 `DouyinSpark.exe` 开箱即用与 Windows 每日定时兜底。
 
 ---
 
@@ -18,7 +18,19 @@
 
 ---
 
-## 快速开始（从源码运行）
+## 方式一：直接下载成品 EXE（推荐，免装 Python）
+
+1. 前往本仓库 [Releases 页面](https://github.com/iaa10086/douyin-spark/releases) 下载最新版 **`DouyinSpark-v0.1.0-win-x64.zip`**（含 `DouyinSpark.exe`、示例 `config.json` 与定时任务配套脚本）或单独下载 `DouyinSpark.exe`。
+2. 解压到任意目录（需确保电脑已安装 **Google Chrome** 或 **Microsoft Edge**）。
+3. 双击 **`DouyinSpark.exe`** 打开桌面管理界面：
+   - 先点右上角 **「🔑 扫码登录」**，在弹出的专用浏览器中扫码登录抖音后关闭窗口（登录态自动保存在同目录 `browser_profile/`）。
+   - 点 **「🔄 刷新火花状态」**，在下方会话发现区点击 **`+ 加入名单`** 添加想续火花的好友。
+   - 点 **「🧪 安全演练」** 验证流程，确认无误后可点 **「🔥 立即续火花」**。
+   - 切到左侧 **「⏰ 定时任务与设置」**，设置每天自动兜底时间（如 `22:00`）并点 **「保存并应用定时任务」**。
+
+---
+
+## 方式二：从源码运行 / 自行打包
 
 ### 环境要求
 - Windows 10 / 11
@@ -27,7 +39,7 @@
 
 ### 安装与运行
 ```powershell
-git clone git@github.com:iaa10086/douyin-spark.git
+git clone https://github.com/iaa10086/douyin-spark.git
 cd douyin-spark
 
 python -m venv .venv
@@ -37,12 +49,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe gui_app.py
 ```
 
-也可以参考 [config.example.json](config.example.json) 手动复制为 `config.json` 后按需修改。
+也可以参考 [config.example.json](config.example.json) 复制为 `config.json` 后按需修改。
 
----
-
-## 打包为独立单文件 EXE
-
+### 重新打包为单文件 EXE
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build_exe.ps1
 ```
